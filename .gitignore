@@ -1,3 +1,4 @@
 /pdavoice
 *.wav
 *.onnx
+.DS_Store
