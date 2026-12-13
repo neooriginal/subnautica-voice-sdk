@@ -10,9 +10,15 @@ jobs:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
+      - name: Put the engine DLLs on PATH
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          go mod download
+          cygpath -w "$(go list -m -f '{{.Dir}}' github.com/k2-fsa/sherpa-onnx-go-windows)/lib/x86_64-pc-windows-gnu" >> "$GITHUB_PATH"
       - run: go vet ./...
       - run: go test ./...

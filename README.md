@@ -38,6 +38,9 @@ The server has no authentication; keep it on localhost or put it behind somethin
 - The first `New` downloads the model (63 MB, checksum verified) into the user cache directory.
   Set `Options.ModelPath` to use a local copy instead.
 
+**Windows:** the DLLs must be on `PATH` or next to the `.exe`, also for `go run` and `go test`.
+They are in `lib/x86_64-pc-windows-gnu` of `go list -m -f '{{.Dir}}' github.com/k2-fsa/sherpa-onnx-go-windows`.
+
 ## Speed
 
 Apple M4, 4 threads (the default): 36 to 44 times faster than real time, about 0.5 s to load,
@@ -55,6 +58,7 @@ cp "$(go list -m -f '{{.Dir}}' github.com/k2-fsa/sherpa-onnx-go-macos)"/lib/aarc
 ```
 
 On Linux use `-extldflags "-Wl,-rpath,\$ORIGIN"` and copy the `.so` files; on Windows copy the `.dll` files.
+Only the macOS command has been tried.
 
 ## Third-party material
 
