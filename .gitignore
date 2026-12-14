@@ -1,4 +1,7 @@
 /pdavoice
 *.wav
 *.onnx
+!de/de_pda.onnx
 .DS_Store
+go.work
+go.work.sum

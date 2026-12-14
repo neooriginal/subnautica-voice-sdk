@@ -30,6 +30,25 @@ go run ./cmd/pdavoice -serve 127.0.0.1:8000   # POST /speak {"text":"..."}
 
 The server has no authentication; keep it on localhost or put it behind something that has.
 
+## German
+
+German is a separate module, so English-only programs don't download it.
+
+```sh
+go get github.com/neooriginal/subnautica-voice-sdk/de
+```
+
+```go
+import "github.com/neooriginal/subnautica-voice-sdk/de"
+
+v, err := pdavoice.New(pdavoice.Options{Model: &de.Model})
+```
+
+The model (63 MB) is embedded in your binary and runs as fast as the English one. Both can be
+loaded in one program if they use the same `CacheDir`. It was fine-tuned from the CC0
+[kerstin](https://github.com/rhasspy/dataset-voice-kerstin) German voice, using recordings converted
+to the PDA voice. Some long words come out slightly wrong ("identifiziert").
+
 ## Requirements
 
 - Go with cgo enabled and a C compiler (Windows: MinGW-w64).
@@ -65,6 +84,7 @@ Only the macOS command has been tried.
 - Voice model: [Aquaaa123/piper-tts-pda-subnautica](https://huggingface.co/Aquaaa123/piper-tts-pda-subnautica).
   It states no licence and is presumably trained on game audio. Personal use only; do not
   redistribute it. It is downloaded at run time and is not stored in this repo.
+- The German model in `de/` is derived from that voice, so the same restriction applies. Keep the repo private.
 - `espeak-ng-data/`: from [espeak-ng](https://github.com/espeak-ng/espeak-ng), GPL-3.0. The engine
   also links espeak-ng, so treat distributed binaries as GPL-3.0.
 - Engine: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), Apache-2.0.

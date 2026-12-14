@@ -41,32 +41,33 @@ func prepare(o Options) (files, error) {
 		}
 		dir = filepath.Join(base, "subnautica-voice")
 	}
-	f := files{
-		model:  filepath.Join(dir, "pda-"+modelSHA256[:12]+".onnx"),
-		tokens: filepath.Join(dir, "tokens.txt"),
-		espeak: filepath.Join(dir, "espeak-ng-data"),
-	}
+	f := files{espeak: filepath.Join(dir, "espeak-ng-data")}
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return f, err
 	}
-	if err := writeFile(f.tokens, tokens); err != nil {
+	if err := copyTree(espeakData, dir); err != nil {
 		return f, err
 	}
-	err := fs.WalkDir(espeakData, "espeak-ng-data", func(p string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
+
+	if m := o.Model; m != nil {
+		sum := sha256.Sum256(m.ONNX)
+		f.model = filepath.Join(dir, m.Name+"-"+hex.EncodeToString(sum[:6])+".onnx")
+		f.tokens = filepath.Join(dir, m.Name+"-tokens.txt")
+		if m.EspeakData != nil {
+			if err := copyTree(m.EspeakData, dir); err != nil {
+				return f, err
+			}
 		}
-		dst := filepath.Join(dir, filepath.FromSlash(p))
-		if d.IsDir() {
-			return os.MkdirAll(dst, 0o755)
+		if err := writeFile(f.tokens, m.Tokens); err != nil {
+			return f, err
 		}
-		b, err := espeakData.ReadFile(p)
-		if err != nil {
-			return err
-		}
-		return writeFile(dst, b)
-	})
-	if err != nil {
+		meta := metadata(m.Language, m.Voice)
+		return f, writeFile(f.model, slices.Concat(m.ONNX, meta))
+	}
+
+	f.model = filepath.Join(dir, "pda-"+modelSHA256[:12]+".onnx")
+	f.tokens = filepath.Join(dir, "tokens.txt")
+	if err := writeFile(f.tokens, tokens); err != nil {
 		return f, err
 	}
 	if _, err := os.Stat(f.model); err == nil {
@@ -76,7 +77,25 @@ func prepare(o Options) (files, error) {
 	if err != nil {
 		return f, err
 	}
-	return f, writeFile(f.model, append(raw, metadata()...))
+	return f, writeFile(f.model, append(raw, metadata("English", "en-us")...))
+}
+
+// copyTree writes every file of src below dir.
+func copyTree(src fs.FS, dir string) error {
+	return fs.WalkDir(src, ".", func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		dst := filepath.Join(dir, filepath.FromSlash(p))
+		if d.IsDir() {
+			return os.MkdirAll(dst, 0o755)
+		}
+		b, err := fs.ReadFile(src, p)
+		if err != nil {
+			return err
+		}
+		return writeFile(dst, b)
+	})
 }
 
 // writeFile writes atomically and skips files that already have the right size.
@@ -136,9 +155,9 @@ func readModel(path string) ([]byte, error) {
 // metadata returns the ONNX metadata_props (ModelProto field 14) the engine
 // needs to treat a Piper model as VITS. Appending protobuf fields to a message
 // merges them, so the model does not have to be parsed.
-func metadata() []byte {
+func metadata(language, voice string) []byte {
 	kv := map[string]string{
-		"model_type": "vits", "comment": "piper", "language": "English", "voice": "en-us",
+		"model_type": "vits", "comment": "piper", "language": language, "voice": voice,
 		"has_espeak": "1", "n_speakers": "1", "sample_rate": "22050",
 	}
 	keys := make([]string, 0, len(kv))

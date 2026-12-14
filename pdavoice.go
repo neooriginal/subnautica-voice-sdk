@@ -12,6 +12,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"runtime"
 	"slices"
 	"strings"
@@ -22,6 +23,9 @@ import (
 
 // Options configures a Voice. The zero value is ready to use.
 type Options struct {
+	// Model selects the voice. Default: English. For German use the de package:
+	// Options{Model: &de.Model}.
+	Model *Model
 	// CacheDir holds the model and phoneme data. Default: <user cache>/subnautica-voice.
 	// The engine keeps the first phoneme data path for the whole process, so use
 	// one directory per process and do not delete it while running.
@@ -32,6 +36,17 @@ type Options struct {
 	Threads int
 	// Speed of speech; 1 (default) is normal, 1.2 is faster.
 	Speed float32
+}
+
+// Model is an additional voice, such as the one in the de package.
+type Model struct {
+	Name     string // file name prefix in the cache, e.g. "pda-de"
+	ONNX     []byte // Piper VITS model, 22050 Hz, single speaker
+	Tokens   []byte // "<phoneme> <id>" per line
+	Voice    string // espeak-ng voice, e.g. "de"
+	Language string // e.g. "German"
+	// EspeakData holds extra files under espeak-ng-data/ that Voice needs.
+	EspeakData fs.FS
 }
 
 // Voice is a loaded model. It is safe for concurrent use; calls are serialized.
