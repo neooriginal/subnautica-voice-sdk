@@ -21,6 +21,15 @@ func TestGerman(t *testing.T) {
 	if err != nil || a.Duration().Seconds() < 2 {
 		t.Fatalf("got %v, err %v", a.Duration(), err)
 	}
+	p, err := pdavoice.New(pdavoice.Options{Model: &Model, CacheDir: dir, Plain: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer p.Close()
+	b, err := p.Synthesize(sample)
+	if err != nil || b.Duration() >= a.Duration() {
+		t.Fatalf("plain %v should be shorter than shaped %v (err %v)", b.Duration(), a.Duration(), err)
+	}
 	if out := os.Getenv("WAV_OUT"); out != "" {
 		os.WriteFile(out, a.WAV(), 0o644)
 	}

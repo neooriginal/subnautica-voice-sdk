@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -79,5 +80,13 @@ func BenchmarkSynthesize(b *testing.B) {
 			}
 			b.ReportMetric(seconds/b.Elapsed().Seconds(), "x-realtime")
 		})
+	}
+}
+
+func TestSplitPieces(t *testing.T) {
+	got := splitPieces("Warnung. Sauerstoff bei 3,5 Prozent, sofort auftauchen! Ende")
+	want := []string{"Warnung.", "Sauerstoff bei 3,5 Prozent,", "sofort auftauchen!", "Ende"}
+	if strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Fatalf("got %q", got)
 	}
 }

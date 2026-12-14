@@ -23,6 +23,7 @@ os.WriteFile("out.wav", audio.WAV(), 0o644)
 ```
 
 Each voice speaks one language, so pick the voice by the language of your text.
+German adds pauses, a tone filter and a light PDA effect by default; `Options{Model: &de.Model, Plain: true}` gives the raw voice.
 `Stream` delivers long text sentence by sentence:
 
 ```go
@@ -59,4 +60,5 @@ Unofficial fan project, not affiliated with Unknown Worlds Entertainment.
   The German model is derived from it, fine-tuned on the CC0 [kerstin](https://github.com/rhasspy/dataset-voice-kerstin) voice.
 - German model on Hugging Face: [neooriginal/subnautica-pda-voice-de](https://huggingface.co/neooriginal/subnautica-pda-voice-de).
   No licence is granted for the voice: personal, non-commercial use only.
+- German effect chain: ported from [32Kallies/SnPdaVoice](https://github.com/32Kallies/SnPdaVoice) (MIT).
 - `espeak-ng-data/`: [espeak-ng](https://github.com/espeak-ng/espeak-ng), GPL-3.0. Distributed binaries are GPL-3.0.
