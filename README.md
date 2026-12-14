@@ -2,28 +2,46 @@
 
 The Subnautica PDA voice for Go, in English and German. Offline.
 
-```sh
-go get github.com/neooriginal/subnautica-voice-sdk
-go get github.com/neooriginal/subnautica-voice-sdk/de   # German, optional
-```
+| Language | `Options` | Install |
+| --- | --- | --- |
+| English | `pdavoice.Options{}` | `go get github.com/neooriginal/subnautica-voice-sdk` |
+| German | `pdavoice.Options{Model: &de.Model}` | also `go get github.com/neooriginal/subnautica-voice-sdk/de` |
+
+## Use in Go
 
 ```go
-v, err := pdavoice.New(pdavoice.Options{}) // German: Options{Model: &de.Model}
-if err != nil {
-	log.Fatal(err)
-}
-defer v.Close()
+import (
+	pdavoice "github.com/neooriginal/subnautica-voice-sdk"
+	"github.com/neooriginal/subnautica-voice-sdk/de"
+)
 
-audio, err := v.Synthesize("Welcome aboard, captain.")
+english, err := pdavoice.New(pdavoice.Options{}) // load once, reuse
+german, err := pdavoice.New(pdavoice.Options{Model: &de.Model})
+
+audio, err := german.Synthesize("Willkommen an Bord.")
 os.WriteFile("out.wav", audio.WAV(), 0o644)
 ```
 
-`v.Stream` returns audio sentence by sentence.
+Each voice speaks one language, so pick the voice by the language of your text.
+`Stream` delivers long text sentence by sentence:
+
+```go
+err = english.Stream(ctx, text, func(samples []float32, rate int) error { return play(samples, rate) })
+```
+
+## Command line and HTTP
+
+From a clone of this repo:
 
 ```sh
-go run ./cmd/pdavoice -o out.wav "Oxygen levels are critical."   # English
-go run ./cmd/pdavoice -serve 127.0.0.1:8000                      # POST /speak {"text":"..."}, no auth
+cd de
+go run ./cmd/pdavoice -o out.wav "Oxygen levels are critical."
+go run ./cmd/pdavoice -lang de -o out.wav "Der Sauerstoff wird knapp."
+go run ./cmd/pdavoice -serve 127.0.0.1:8000
+curl -d '{"text":"Hallo.","lang":"de"}' localhost:8000/speak -o out.wav
 ```
+
+The server has no authentication.
 
 ## Notes
 
