@@ -29,8 +29,9 @@ go run ./cmd/pdavoice -serve 127.0.0.1:8000                      # POST /speak {
 
 - Needs cgo (Windows: MinGW-w64). The English model (63 MB) downloads on first use; the German one is embedded.
 - About 40x faster than real time on an Apple M4.
-- Binaries need the [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) shared libraries next to them
-  or on the library path. On Windows they must be on `PATH`, also for `go test`.
+- To ship a binary, put the [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) shared libraries with it.
+  On Windows the DLLs must sit next to the `.exe` (`PATH` is not enough: Windows has its own older
+  `onnxruntime.dll`). Get them from `lib/` in `go list -m -f '{{.Dir}}' github.com/k2-fsa/sherpa-onnx-go-windows`.
 
 ## Credits and legal
 

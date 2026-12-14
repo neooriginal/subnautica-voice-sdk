@@ -22,5 +22,15 @@ jobs:
           cygpath -w "$(go list -m -f '{{.Dir}}' github.com/k2-fsa/sherpa-onnx-go-windows)/lib/x86_64-pc-windows-gnu" >> "$GITHUB_PATH"
       - run: go vet ./...
       - run: go test ./...
-      - run: go test ./...
+      - name: Test speech generation
+        if: runner.os != 'Windows'
         working-directory: de
+        run: go test ./...
+      - name: Test speech generation (Windows needs the DLLs next to the program)
+        if: runner.os == 'Windows'
+        shell: bash
+        working-directory: de
+        run: |
+          go test -c -o de.test.exe
+          cp "$(cygpath -u "$(cd .. && go list -m -f '{{.Dir}}' github.com/k2-fsa/sherpa-onnx-go-windows)")"/lib/x86_64-pc-windows-gnu/*.dll .
+          ./de.test.exe -test.v
